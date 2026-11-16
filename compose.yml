@@ -1,3 +1,5 @@
+name: highlight2anki
+
 services:
   app:
     build:
@@ -12,7 +14,7 @@ services:
 
   # docker compose run --rm turso-cli auth login --headless
   # docker compose run --rm turso-cli config set token <token>
-  # docker compose run --rm turso-cli db create gloss
+  # docker compose run --rm turso-cli db create highlight2anki
   # docker compose run --rm app bunx drizzle-kit migrate
   turso-cli:
     build:
