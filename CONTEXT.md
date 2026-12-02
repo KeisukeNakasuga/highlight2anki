@@ -2,6 +2,8 @@
 
 Personal pipeline that turns English reading highlights (Kindle, later Readwise) into Anki flashcards, fully automated end to end: sync, classify, look up meaning, build the card, register it in Anki. No per-item human review; cards instead carry their primary source alongside generated content so mistakes are visible during normal study.
 
+Kindle highlights are also used for Japanese books, so the highlight color marks what is meant for study: only blue highlights become CardCandidates. Highlights of every color are still kept in the archive.
+
 ## Language
 
 **CardCandidate**:
