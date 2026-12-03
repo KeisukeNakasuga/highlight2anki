@@ -1,20 +1,22 @@
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
+import { Config, Effect, Layer, Redacted } from "effect";
+import { Db } from "./helpers";
 import * as schema from "./schema";
 
-// Read once at startup: a missing variable ends the process with a message before any query runs.
-const requireEnv = (name: string): string => {
-  const value = process.env[name];
-  if (!value) {
-    console.error(`Missing required environment variable: ${name}`);
-    process.exit(1);
-  }
-  return value;
-};
-
-const client = createClient({
-  url: requireEnv("TURSO_DATABASE_URL"),
-  authToken: requireEnv("TURSO_AUTH_TOKEN"),
-});
-
-export const db = drizzle(client, { schema });
+/**
+ * Connects to Turso with TURSO_DATABASE_URL and TURSO_AUTH_TOKEN, and closes the connection when
+ * the program that uses it ends. A missing variable fails before any query runs.
+ */
+export const dbLayer = Layer.effect(
+  Db,
+  Effect.gen(function* () {
+    const url = yield* Config.NonEmptyString("TURSO_DATABASE_URL");
+    const authToken = yield* Config.Redacted("TURSO_AUTH_TOKEN");
+    const client = yield* Effect.acquireRelease(
+      Effect.sync(() => createClient({ url, authToken: Redacted.value(authToken) })),
+      (opened) => Effect.sync(() => opened.close()),
+    );
+    return drizzle(client, { schema });
+  }),
+);

@@ -1,0 +1,27 @@
+import { Context, type Effect } from "effect";
+import type { ArchiveChanges, ArchivedItem, ArchiveItem, SourceName } from "../domain/archive";
+import type { Failure } from "../shared/failure";
+
+// What the application needs from the outside world. Each port is a service: a type for what it
+// offers and a key of the same name that a use case yields to get it. Infrastructure provides the
+// implementations as Layers; main picks them. The use cases only pass failures on, so a port fails
+// with any Failure; implementations tag theirs.
+
+/** Where a source's items come from. */
+export type SourceItems = Readonly<{
+  /** Fetches every item the source currently has. Fails rather than returning a partial list. */
+  fetchItems: () => Effect.Effect<readonly ArchiveItem[], Failure<string>>;
+}>;
+export const SourceItems = Context.Service<SourceItems>("highlight2anki/SourceItems");
+
+/** The archive: every item each source has ever had. */
+export type ArchiveStore = Readonly<{
+  /** Reads every archived item of one source, including those marked deleted. */
+  load: (source: SourceName) => Effect.Effect<readonly ArchivedItem[], Failure<string>>;
+  /** Writes all the changes of one sync at once, stamping them with `now`. */
+  applyChanges: (
+    changes: ArchiveChanges,
+    now: string,
+  ) => Effect.Effect<void, Failure<string>>;
+}>;
+export const ArchiveStore = Context.Service<ArchiveStore>("highlight2anki/ArchiveStore");

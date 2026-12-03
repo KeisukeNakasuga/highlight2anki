@@ -17,6 +17,8 @@ export const archive = sqliteTable(
     externalId: text("external_id").notNull(),
     payload: text("payload").notNull(),
     fetchedAt: text("fetched_at").notNull(),
+    /** When a full sync last found the item gone from its source; null while it still exists there. */
+    deletedAt: text("deleted_at"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
