@@ -35,11 +35,15 @@ export type KindleHighlight = Readonly<{
   note: string | null;
 }>;
 
-export type AnnotationsPage = Readonly<{
-  asin: string;
+/** What GET /notebook?asin=&token=&contentLimitState= returns: bare highlight rows without the book's ASIN. */
+export type AnnotationsContinuation = Readonly<{
   highlights: readonly KindleHighlight[];
   nextPageToken: string | null;
+  /** Opaque value the next continuation request must send back. */
+  contentLimitState: string | null;
 }>;
+
+export type AnnotationsPage = AnnotationsContinuation & Readonly<{ asin: string }>;
 
 type Node = Cheerio<AnyNode>;
 
@@ -59,20 +63,28 @@ export const parseLibraryPage = (html: string): Parsed<LibraryPage> => {
 export const parseAnnotationsPage = (html: string): Parsed<AnnotationsPage> => {
   const $ = load(html);
   return Result.flatMap(required(inputValue($("#kp-notebook-annotations-asin")), "annotations page without an ASIN"), (asin) =>
-    Result.map(
-      Result.all(
-        nodes($, "#kp-notebook-annotations > div")
-          .filter((row) => row.attr("id") !== EMPTY_ANNOTATIONS_PLACEHOLDER)
-          .map(parseHighlight),
-      ),
-      (highlights) => ({
-        asin,
-        highlights,
-        nextPageToken: inputValue($(".kp-notebook-annotations-next-page-start")),
-      }),
-    ),
+    Result.map(parseAnnotationRows($, "#kp-notebook-annotations > div"), (continuation) => ({ asin, ...continuation })),
   );
 };
+
+export const parseAnnotationsContinuation = (html: string): Parsed<AnnotationsContinuation> => {
+  const $ = load(html);
+  return parseAnnotationRows($, "body > div");
+};
+
+const parseAnnotationRows = ($: CheerioAPI, rowSelector: string): Parsed<AnnotationsContinuation> =>
+  Result.map(
+    Result.all(
+      nodes($, rowSelector)
+        .filter((row) => row.attr("id") !== EMPTY_ANNOTATIONS_PLACEHOLDER)
+        .map(parseHighlight),
+    ),
+    (highlights) => ({
+      highlights,
+      nextPageToken: inputValue($(".kp-notebook-annotations-next-page-start")),
+      contentLimitState: inputValue($(".kp-notebook-content-limit-state").last()),
+    }),
+  );
 
 const parseBook = (book: Node): Parsed<KindleBook> =>
   Result.flatMap(required(book.attr("id"), "book row without an id"), (asin) =>

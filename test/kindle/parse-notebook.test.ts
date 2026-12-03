@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Result } from "effect";
 import {
+  parseAnnotationsContinuation,
   parseAnnotationsPage as parseAnnotationsResult,
   parseLibraryPage as parseLibraryResult,
 } from "../../src/infrastructure/kindle/parse-notebook";
@@ -85,6 +86,11 @@ describe("parseAnnotationsPage", () => {
     expect(page.highlights.at(-1)).toMatchObject({ location: 1267, color: "orange" });
   });
 
+  test("passes on the content limit state the next continuation request must send", async () => {
+    const page = parseAnnotationsPage(await fixture("notebook-annotations.html"));
+    expect(page.contentLimitState).toBe("FAKE_CONTENT_LIMIT_STATE");
+  });
+
   test("returns an error for an annotation row it does not recognise", () => {
     const html = `
       <input type="hidden" id="kp-notebook-annotations-asin" value="B000000000"/>
@@ -103,6 +109,32 @@ describe("parseAnnotationsPage", () => {
 
   test("returns an error for a page without an ASIN", () => {
     expect(parseAnnotationsResult("<div></div>")).toEqual(failedWith("ASIN"));
+  });
+});
+
+describe("parseAnnotationsContinuation", () => {
+  test("reads the bare highlight rows of a ?asin=&token= response", async () => {
+    const page = Result.getOrThrow(parseAnnotationsContinuation(await fixture("notebook-annotations-continuation.html")));
+
+    expect(page.highlights).toHaveLength(23);
+    expect(page.highlights[0]).toEqual({
+      id: Buffer.from("ACCOUNT000000:B0FAKE0002:235208:HIGHLIGHT:a00000000-0000-0000-0000-000000000001").toString(
+        "base64",
+      ),
+      location: 1569,
+      color: "yellow",
+      text: "Highlighted sentence number 1.",
+      note: null,
+    });
+    expect(page.highlights.at(-1)).toMatchObject({ location: 2119 });
+    expect(page.nextPageToken).toBeNull();
+    expect(page.contentLimitState).toBe("FAKE_CONTENT_LIMIT_STATE");
+  });
+
+  test("keeps highlights Amazon cannot display, with empty text", async () => {
+    const page = Result.getOrThrow(parseAnnotationsContinuation(await fixture("notebook-annotations-continuation.html")));
+
+    expect(page.highlights.filter((h) => h.text === "").map((h) => h.location)).toEqual([1973, 1976]);
   });
 });
 

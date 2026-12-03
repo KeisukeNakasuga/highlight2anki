@@ -29,7 +29,12 @@ const KEEP = [
   ".kp-notebook-content-limit-state",
   ".kp-notebook-annotations-next-page-start",
   "#kp-notebook-annotations",
+  // Continuation responses (?asin=&token=) have no container: the rows sit at the top level.
+  "body > div.a-row[id]:not(.kp-notebook-library-each-book)",
+  "body > #empty-annotations-pane",
 ].join(", ");
+
+const ANNOTATION_ROWS = "#kp-notebook-annotations > div, body > div.a-row[id]:not(.kp-notebook-library-each-book)";
 
 const TOKEN_INPUTS: Record<string, string> = {
   ".kp-notebook-library-next-page-start": "FAKE_NEXT_PAGE_TOKEN",
@@ -87,7 +92,7 @@ function anonymize(html: string): { html: string; originals: Set<string> } {
     replacements.set(asin, fakeAsin(asin));
   });
 
-  select(kept, "#kp-notebook-annotations > div").each((i, el) => {
+  select(kept, ANNOTATION_ROWS).each((i, el) => {
     const row = $(el);
     const id = row.attr("id")!;
     if (id === "empty-annotations-pane") return;
@@ -107,8 +112,10 @@ function anonymize(html: string): { html: string; originals: Set<string> } {
     remember(text.text());
     // Keep the word/sentence distinction the type judgment will care about. Japanese has no spaces,
     // so only a run of Latin letters counts as a word.
+    // Amazon leaves the text empty for content it cannot show (e.g. images); keep that as is.
+    const isEmpty = text.text().trim() === "";
     const isWord = /^[A-Za-z'’-]+[,.;:!?]?$/.test(text.text().trim());
-    text.text(isWord ? `word${i + 1}` : `Highlighted sentence number ${i + 1}.`);
+    if (!isEmpty) text.text(isWord ? `word${i + 1}` : `Highlighted sentence number ${i + 1}.`);
     const note = row.find("#note");
     if (note.text().trim()) {
       remember(note.text());
@@ -138,7 +145,11 @@ function fakeJapaneseDate(index: number): string {
   return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日${WEEKDAYS[d.getUTCDay()]}曜日`;
 }
 
-const names = (await readdir(PRIVATE_DIR)).filter((n) => n.endsWith(".html")).sort();
+// Continuations last, so adding one does not renumber the fake ASINs of the other fixtures.
+const isContinuation = (name: string) => name.includes("-continuation");
+const names = (await readdir(PRIVATE_DIR))
+  .filter((n) => n.endsWith(".html"))
+  .sort((a, b) => Number(isContinuation(a)) - Number(isContinuation(b)) || a.localeCompare(b));
 if (names.length === 0) {
   console.error(`no .html files in ${PRIVATE_DIR}`);
   process.exit(1);
