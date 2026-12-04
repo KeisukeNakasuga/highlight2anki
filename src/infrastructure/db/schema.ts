@@ -26,3 +26,22 @@ export const archive = sqliteTable(
     sourceExternalUnique: unique().on(table.sourceId, table.externalId),
   }),
 );
+
+/** One CardCandidate per archived item that has ever qualified. Rows are withdrawn, never removed. */
+export const cardCandidates = sqliteTable("card_candidates", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  archiveId: integer("archive_id")
+    .notNull()
+    .unique()
+    .references(() => archive.id),
+  text: text("text").notNull(),
+  note: text("note"),
+  title: text("title").notNull(),
+  authors: text("authors").notNull(),
+  location: integer("location"),
+  /** When the archived item stopped qualifying; null while it still does. */
+  withdrawnAt: text("withdrawn_at"),
+  createdAt: text("created_at").notNull(),
+  /** Moves whenever the content changes or the candidate is withdrawn or comes back. */
+  updatedAt: text("updated_at").notNull(),
+});
