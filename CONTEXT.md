@@ -7,8 +7,11 @@ Kindle highlights are also used for Japanese books, so the highlight color marks
 ## Language
 
 **CardCandidate**:
-One highlight plus its context/notes as it's carried through the highlight2anki pipeline, from raw highlight to a registered Anki card.
+One highlight plus its context/notes as it's carried through the highlight2anki pipeline, from raw highlight to a registered Anki card. A CardCandidate follows its highlight: when the highlight changes, the candidate is updated, and when it stops qualifying (no longer blue, or deleted from the source) the candidate is withdrawn. Both carry through to the card.
 _Avoid_: highlight (a highlight is the raw item from the source; a CardCandidate is what it becomes once highlight2anki works on it)
+
+**Withdrawn**:
+A CardCandidate whose highlight no longer qualifies. Recorded with a time, never removed, and undone if the highlight qualifies again.
 
 **Archive**:
 The SQLite store holding a full copy of every item from Kindle and Readwise (plus their source text/files), independent of whether it has become a CardCandidate yet.

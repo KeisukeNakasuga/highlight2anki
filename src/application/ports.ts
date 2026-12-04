@@ -1,5 +1,6 @@
-import { Context, type Effect } from "effect";
+import { Context, type Effect, type Result } from "effect";
 import type { ArchiveChanges, ArchivedItem, ArchiveItem, SourceName } from "../domain/archive";
+import type { CandidateContent } from "../domain/card-candidate";
 import type { Failure } from "../shared/failure";
 
 // What the application needs from the outside world. Each port is a service: a type for what it
@@ -25,3 +26,10 @@ export type ArchiveStore = Readonly<{
   ) => Effect.Effect<void, Failure<string>>;
 }>;
 export const ArchiveStore = Context.Service<ArchiveStore>("highlight2anki/ArchiveStore");
+
+/**
+ * A source's adapter: reads one archived payload of that source and returns what a card would be
+ * built from, or null when the item is not meant for study. Fails on a payload it cannot read.
+ * Not a service: it has no side effects, and which one to use is the caller's choice of source.
+ */
+export type ToCandidateContent = (payload: string) => Result.Result<CandidateContent | null, Failure<string>>;
