@@ -1,4 +1,4 @@
-import { sqliteTable, integer, text, unique } from "drizzle-orm/sqlite-core";
+import { sqliteTable, integer, real, text, unique } from "drizzle-orm/sqlite-core";
 
 export const sources = sqliteTable("sources", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -43,5 +43,24 @@ export const cardCandidates = sqliteTable("card_candidates", {
   withdrawnAt: text("withdrawn_at"),
   createdAt: text("created_at").notNull(),
   /** Moves whenever the content changes or the candidate is withdrawn or comes back. */
+  updatedAt: text("updated_at").notNull(),
+});
+
+/** The latest type judgment of each CardCandidate. */
+export const candidateJudgments = sqliteTable("candidate_judgments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  candidateId: integer("candidate_id")
+    .notNull()
+    .unique()
+    .references(() => cardCandidates.id),
+  /** The candidate's updated_at when it was judged; a newer updated_at means it must be judged again. */
+  candidateVersion: text("candidate_version").notNull(),
+  /** word, phrase, sentence or skip. */
+  kind: text("kind").notNull(),
+  confidence: real("confidence").notNull(),
+  /** JSON object: the judge's probability for each kind. */
+  probabilities: text("probabilities").notNull(),
+  model: text("model").notNull(),
+  createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
