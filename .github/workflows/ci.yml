@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Everything runs in the app container, so CI uses the Bun version pinned in the Dockerfile.
+      # compose.yml reads .env, which holds secrets and is not committed; the checks need none of them.
+      - name: Build the app image
+        run: |
+          touch .env
+          docker compose build app
+          docker compose run --rm -T app bun install --frozen-lockfile
+
+      - name: Test
+        run: docker compose run --rm -T app bun run test
+
+      - name: Type-check
+        run: docker compose run --rm -T app bun run typecheck
+
+      - name: Lint
+        run: docker compose run --rm -T app bun run lint
+
+      # A schema change without its generated migration would leave the Turso database behind.
+      - name: Migrations match the schema
+        run: |
+          docker compose run --rm -T app bunx drizzle-kit generate < /dev/null
+          if [ -n "$(git status --porcelain -- drizzle)" ]; then
+            git status --porcelain -- drizzle
+            echo "::error::src/infrastructure/db/schema.ts has changes without a migration; run drizzle-kit generate and commit the result."
+            exit 1
+          fi

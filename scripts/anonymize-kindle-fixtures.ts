@@ -58,7 +58,10 @@ function anonymize(html: string): { html: string; originals: Set<string> } {
   };
   const replacements = new Map<string, string>();
 
-  const kept = $(KEEP).filter((_, el) => $(el).parents(KEEP).length === 0);
+  const kept = $(KEEP).filter((
+    _,
+    el,
+  ) => $(el).parents(KEEP).length === 0);
   kept.find("script, style, noscript, iframe, link, meta").remove();
   kept.find("[src], [href], [srcset]").removeAttr("src").removeAttr("href").removeAttr("srcset");
 
@@ -129,7 +132,10 @@ function anonymize(html: string): { html: string; originals: Set<string> } {
     .join("\n")
     .replace(/>\s+</g, ">\n<");
   // Longest first so an annotation ID is replaced before the ASIN it contains could be.
-  for (const [real, fake] of [...replacements].sort((a, b) => b[0].length - a[0].length)) {
+  for (const [real, fake] of [...replacements].sort((
+    a,
+    b,
+  ) => b[0].length - a[0].length)) {
     out = out.replaceAll(real, fake);
   }
   return { html: out, originals };
@@ -149,7 +155,10 @@ function fakeJapaneseDate(index: number): string {
 const isContinuation = (name: string) => name.includes("-continuation");
 const names = (await readdir(PRIVATE_DIR))
   .filter((n) => n.endsWith(".html"))
-  .sort((a, b) => Number(isContinuation(a)) - Number(isContinuation(b)) || a.localeCompare(b));
+  .sort((
+    a,
+    b,
+  ) => Number(isContinuation(a)) - Number(isContinuation(b)) || a.localeCompare(b));
 if (names.length === 0) {
   console.error(`no .html files in ${PRIVATE_DIR}`);
   process.exit(1);
