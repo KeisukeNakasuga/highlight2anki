@@ -1,6 +1,7 @@
 import { Context, type Effect, type Result } from "effect";
 import type { ArchiveChanges, ArchivedItem, ArchiveItem, SourceName } from "../domain/archive";
 import type { CandidateChanges, CandidateContent, StoredCandidate } from "../domain/card-candidate";
+import type { Judgment } from "../domain/judgment";
 import type { Failure } from "../shared/failure";
 
 // What the application needs from the outside world. Each port is a service: a type for what it
@@ -38,6 +39,13 @@ export type CandidateStore = Readonly<{
   ) => Effect.Effect<void, Failure<string>>;
 }>;
 export const CandidateStore = Context.Service<CandidateStore>("highlight2anki/CandidateStore");
+
+/** Makes the type judgment. */
+export type Judge = Readonly<{
+  /** Judges what kind of card one candidate becomes. */
+  judge: (content: CandidateContent) => Effect.Effect<Judgment, Failure<string>>;
+}>;
+export const Judge = Context.Service<Judge>("highlight2anki/Judge");
 
 /**
  * A source's adapter: reads one archived payload of that source and returns what a card would be

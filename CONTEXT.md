@@ -30,7 +30,13 @@ Content highlight2anki produces about a CardCandidate: the dictionary step's cho
 _Avoid_: result, output
 
 **Type judgment**:
-Classifying a CardCandidate as a WORD card candidate (single word, phrasal verb, idiom) or SENT card candidate (sentence/clause).
+Classifying a CardCandidate as a WORD card candidate (single word, phrasal verb, idiom), a PHRASE, a SENT card candidate (sentence/clause), or SKIP. Made by TypeSafe's Jev, which also returns how confident it is. A judgment below 70% confidence still counts, but the card it leads to is marked "needs check" (see ADR 0002).
+
+**PHRASE**:
+English that is neither a full sentence nor a dictionary entry, such as a noun phrase ("an air of quiet desperation"). Kept apart from WORD, which a dictionary lookup could not handle, and from SENT, so a card shape of its own can be added later. Until then it becomes a card shaped like a SENT card.
+
+**SKIP**:
+A CardCandidate that is not English to study, such as Japanese highlighted in blue by mistake. Recorded as a judgment so it is not judged again.
 
 **WORD card**:
 Anki card for a word or phrase. Front: a fill-in-the-blank quote from the primary source (a dictionary example sentence if there's no context). Back: the word, its dictionary meaning, and the source citation.
