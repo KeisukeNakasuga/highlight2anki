@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   desiredNote,
   mergeTags,
+  withSuspendedTag,
   NOTE_TYPE_SPECS,
   NOTE_TYPES,
   planNotes,
@@ -207,6 +208,14 @@ describe("mergeTags", () => {
     expect(
       mergeTags(["mine", "highlight2anki", "highlight2anki::needs-check", "highlight2anki-other"], ["highlight2anki", "highlight2anki::word"]),
     ).toEqual(["mine", "highlight2anki-other", "highlight2anki", "highlight2anki::word"]);
+  });
+});
+
+describe("withSuspendedTag", () => {
+  test("adds the reason's tag in place of an earlier one, keeping the rest", () => {
+    expect(
+      withSuspendedTag(["mine", "highlight2anki::word", "highlight2anki::suspended::kindChanged"], "highlightDeleted"),
+    ).toEqual(["mine", "highlight2anki::word", "highlight2anki::suspended::highlightDeleted"]);
   });
 });
 

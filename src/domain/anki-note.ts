@@ -157,6 +157,12 @@ export const suspendedTag = (reason: SuspendReason): string => `${TAG}::suspende
 
 const isOwnTag = (tag: string): boolean => tag === TAG || tag.startsWith(`${TAG}::`);
 
+/** A suspended note's tags: as they were, with the tag of why it was suspended in place of any earlier one. */
+export const withSuspendedTag = (
+  existing: readonly string[],
+  reason: SuspendReason,
+): readonly string[] => [...existing.filter((tag) => !tag.startsWith(`${TAG}::suspended::`)), suspendedTag(reason)];
+
 /** A note's tags after writing `own`: the person's tags kept, highlight2anki's replaced. */
 export const mergeTags = (
   existing: readonly string[],
