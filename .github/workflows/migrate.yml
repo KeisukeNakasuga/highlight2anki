@@ -1,0 +1,44 @@
+name: Migrate production DB
+
+# Applies the migrations on main to the Turso database. Run by hand only (Actions → this workflow →
+# Run workflow). Three things keep anyone else from running it:
+#   - workflow_dispatch can only be started by someone with write access to the repository;
+#   - the job runs only for the repository owner, should a collaborator ever be added;
+#   - the job uses the `production` environment, which waits for the owner's approval, only runs
+#     from main, and alone holds the Turso secrets.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One migration at a time; a second run waits rather than racing the first.
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.actor == 'KeisukeNakasuga' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Same image as CI and the local runs, so drizzle-kit is the version pinned in bun.lock.
+      # compose.yml reads .env, which is not committed; the Turso values come from the environment.
+      - name: Build the app image
+        run: |
+          touch .env
+          docker compose build app
+          docker compose run --rm -T app bun install --frozen-lockfile
+
+      - name: Migrations on main
+        run: ls drizzle/*.sql
+
+      - name: Migrate
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: docker compose run --rm -T -e TURSO_DATABASE_URL -e TURSO_AUTH_TOKEN app bunx drizzle-kit migrate
