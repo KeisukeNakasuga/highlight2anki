@@ -39,7 +39,7 @@ English that is neither a full sentence nor a dictionary entry, such as a noun p
 A CardCandidate that is not English to study, such as Japanese highlighted in blue by mistake. Recorded as a judgment so it is not judged again.
 
 **WORD card**:
-Anki card for a word or phrase. Front: a fill-in-the-blank quote from the primary source (a dictionary example sentence if there's no context). Back: the word, its dictionary meaning, and the source citation.
+Anki card for a word, phrasal verb or idiom, asking for production. Front: an English sentence using the word, with the word blanked out, and a Japanese translation of the whole sentence. The sentence is a dictionary example, or generated when the dictionary has none (see ADR 0006). Back: the word, the dictionary definition of the chosen sense, a short Japanese meaning (generated content), and the source citation.
 
 **SENT card**:
 Anki card for a sentence. Front: the English sentence as-is. Back: translation and grammar explanation (generated content) shown alongside the full original highlight and citation (primary source).
