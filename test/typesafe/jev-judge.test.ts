@@ -4,6 +4,7 @@ import { TestClock } from "effect/testing";
 import type { JevOptions } from "../../src/infrastructure/typesafe/jev-client";
 import { jevJudge } from "../../src/infrastructure/typesafe/jev-judge";
 import { failedWith, run } from "../effect";
+import { fakeFetch, json, settle } from "../http";
 
 const content = { text: "serendipity", note: "nice word", title: "Title", authors: "Author", location: 42 };
 
@@ -20,25 +21,7 @@ const answer = {
   usage: { input_tokens: 300, output_tokens: 10 },
 };
 
-const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
-
-/** A fetch that answers with the given responses in turn and records each request. */
-const fakeFetch = (...responses: Response[]) => {
-  const requests: { url: string; init: RequestInit }[] = [];
-  const fetch = (async (url: string, init: RequestInit) => {
-    requests.push({ url, init });
-    const next = responses.shift();
-    if (!next) throw new Error("no more responses");
-    return next;
-  }) as unknown as typeof globalThis.fetch;
-  return { fetch, requests };
-};
-
 const judge = (options: JevOptions) => jevJudge("key", options).judge(content);
-
-// Lets the fetch promises a step started settle, in real time, before the test looks.
-const settle = Effect.promise(() => new Promise((resolve) => setTimeout(resolve, 10)));
 
 describe("jevJudge", () => {
   test("asks one Choice over the four kinds and returns the judgment", async () => {
