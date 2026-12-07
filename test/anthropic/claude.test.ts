@@ -5,6 +5,7 @@ import { Result } from "effect";
 import type { Sense } from "../../src/domain/word-lookup";
 import type { CreateMessage } from "../../src/infrastructure/anthropic/claude";
 import { claudeExamples } from "../../src/infrastructure/anthropic/claude-examples";
+import { claudeExplainer } from "../../src/infrastructure/anthropic/claude-explainer";
 import { claudeTranslator } from "../../src/infrastructure/anthropic/claude-translator";
 import { failedWith, run } from "../effect";
 import { fakeFetch, json } from "../http";
@@ -126,5 +127,49 @@ describe("claudeTranslator", () => {
     );
 
     expect(result).toEqual(failedWith("ANTHROPIC_API_KEY"));
+  });
+});
+
+describe("claudeExplainer", () => {
+  const content = {
+    text: "Had I known, I would have come.",
+    note: "inversion?",
+    title: "A Book",
+    authors: "An Author",
+    location: 12,
+  };
+
+  test("returns the Japanese translation and grammar with the model that wrote them", async () => {
+    const { create, requests } = fakeClaude(
+      reply(JSON.stringify({ translation_ja: "知っていたら来たのに。", grammar_ja: "Had I known: if の省略による倒置" })),
+    );
+
+    const result = await run(claudeExplainer(create).explain(content));
+
+    expect(result).toEqual(
+      Result.succeed({
+        translation: "知っていたら来たのに。",
+        grammar: "Had I known: if の省略による倒置",
+        model: "claude-opus-5-5",
+      }),
+    );
+    const prompt = requests[0]!.messages[0]!.content as string;
+    expect(prompt).toContain("Had I known, I would have come.");
+    expect(prompt).toContain("Their note on it: inversion?");
+    expect(prompt).toContain('"A Book" by An Author');
+  });
+
+  test("leaves the note out when the highlight has none", async () => {
+    const { create, requests } = fakeClaude(reply(JSON.stringify({ translation_ja: "訳", grammar_ja: "文法" })));
+
+    await run(claudeExplainer(create).explain({ ...content, note: null }));
+
+    expect(requests[0]!.messages[0]!.content).not.toContain("Their note");
+  });
+
+  test("errs on an answer missing the grammar", async () => {
+    const { create } = fakeClaude(reply(JSON.stringify({ translation_ja: "訳" })));
+
+    expect(await run(claudeExplainer(create).explain(content))).toEqual(failedWith("unexpected answer"));
   });
 });
