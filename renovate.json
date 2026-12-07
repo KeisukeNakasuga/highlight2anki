@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Merge non-major updates once every check is green. Renovate merges them itself: main has no required status checks, and GitHub's own auto-merge would not wait for CI without them.",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true
+    }
+  ]
+}
