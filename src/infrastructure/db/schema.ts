@@ -64,3 +64,30 @@ export const candidateJudgments = sqliteTable("candidate_judgments", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+/** The latest dictionary lookup of each CardCandidate judged a word. Sense columns are null when not found. */
+export const wordLookups = sqliteTable("word_lookups", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  candidateId: integer("candidate_id")
+    .notNull()
+    .unique()
+    .references(() => cardCandidates.id),
+  /** The candidate's updated_at when it was looked up; a newer updated_at means it must be looked up again. */
+  candidateVersion: text("candidate_version").notNull(),
+  /** found or notFound. */
+  status: text("status").notNull(),
+  partOfSpeech: text("part_of_speech"),
+  definition: text("definition"),
+  senseConfidence: real("sense_confidence"),
+  example: text("example"),
+  /** dictionary or generated. */
+  exampleOrigin: text("example_origin"),
+  sentenceJa: text("sentence_ja"),
+  glossJa: text("gloss_ja"),
+  /** JSON array: the URLs the dictionary took the entry from. */
+  dictionarySource: text("dictionary_source"),
+  /** JSON object: the model behind each generated part. */
+  models: text("models"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
