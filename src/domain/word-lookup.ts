@@ -97,7 +97,13 @@ export const headword = (text: string): string => text.trim().replace(/^[^\p{L}\
 export const containsWord = (
   sentence: string,
   word: string,
-): boolean => {
+): boolean => wordPattern(word, "iu").test(sentence);
+
+/** Matches `word` as a whole word, ignoring case. Add "g" to the flags to find every use. */
+export const wordPattern = (
+  word: string,
+  flags: string,
+): RegExp => {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "iu").test(sentence);
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, flags);
 };
