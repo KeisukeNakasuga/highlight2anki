@@ -43,6 +43,13 @@
       "when": 1796621536274,
       "tag": "0005_word_lookups",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796628684691,
+      "tag": "0006_sentence_explanations",
+      "breakpoints": true
     }
   ]
 }

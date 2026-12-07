@@ -91,3 +91,19 @@ export const wordLookups = sqliteTable("word_lookups", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+/** The latest explanation of each CardCandidate judged a sentence or a PHRASE. */
+export const sentenceExplanations = sqliteTable("sentence_explanations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  candidateId: integer("candidate_id")
+    .notNull()
+    .unique()
+    .references(() => cardCandidates.id),
+  /** The candidate's updated_at when it was explained; a newer updated_at means it must be explained again. */
+  candidateVersion: text("candidate_version").notNull(),
+  translationJa: text("translation_ja").notNull(),
+  grammarJa: text("grammar_ja").notNull(),
+  model: text("model").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
