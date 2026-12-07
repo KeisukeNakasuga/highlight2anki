@@ -1,0 +1,21 @@
+# Known vulnerabilities accepted for now. Each entry expires, so the scan fails again if it is still there.
+
+[[IgnoredVulns]]
+id = "GHSA-gpj5-g38j-94v9"
+ignoreUntil = 2027-01-07
+reason = "drizzle-orm SQL injection through identifiers; the app only uses fixed identifiers. Fixed in 0.45.2, which needs a separate upgrade with drizzle-kit."
+
+[[IgnoredVulns]]
+id = "GHSA-67mh-4wv8-2f99"
+ignoreUntil = 2027-01-07
+reason = "esbuild dev server; comes with drizzle-kit, which never starts it. Goes away with the drizzle-kit upgrade."
+
+[[IgnoredVulns]]
+id = "GHSA-ggr8-5vv4-36mx"
+ignoreUntil = 2027-01-07
+reason = "deepmerge-ts in eslint-plugin-functional, a lint-only dependency that merges its own config objects."
+
+[[IgnoredVulns]]
+id = "GHSA-37g9-w4hg-h9qr"
+ignoreUntil = 2027-01-07
+reason = "ws pong flood; ws comes with @libsql/client and the Effect platform package, and the app runs no WebSocket server and only connects to Turso."

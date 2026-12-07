@@ -1,0 +1,34 @@
+name: OSV-Scanner
+
+# Fails when a package in bun.lock has a known vulnerability; accepted ones are listed in osv-scanner.toml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # New advisories appear without any change here, so also check once a week.
+  schedule:
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OSV_SCANNER_VERSION: 2.7.1
+      OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install OSV-Scanner
+        run: |
+          curl -fsSL -o osv-scanner "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SCANNER_SHA256}  osv-scanner" | sha256sum --check
+          chmod +x osv-scanner
+
+      - name: Scan bun.lock
+        run: ./osv-scanner scan source --config osv-scanner.toml -L bun.lock
