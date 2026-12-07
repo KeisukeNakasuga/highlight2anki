@@ -83,7 +83,18 @@ export const wordLookupStoreLayer = Layer.effect(
 );
 
 // A not-found lookup clears every sense column, so nothing of an earlier found lookup survives it.
-const lookupColumns = (lookup: WordLookup) => {
+const lookupColumns = (lookup: WordLookup): Readonly<{
+  status: string;
+  partOfSpeech: string | null;
+  definition: string | null;
+  senseConfidence: number | null;
+  example: string | null;
+  exampleOrigin: string | null;
+  sentenceJa: string | null;
+  glossJa: string | null;
+  dictionarySource: string | null;
+  models: string | null;
+}> => {
   switch (lookup.status) {
     case "found":
       return {
@@ -113,5 +124,64 @@ const lookupColumns = (lookup: WordLookup) => {
       };
   }
 };
+
+export type LookupColumns = ReturnType<typeof lookupColumns>;
+
+/**
+ * A stored lookup as the domain has it; null when the columns do not make one. The sense's examples
+ * are not stored, so they come back empty.
+ */
+export const lookupFromColumns = (columns: LookupColumns): WordLookup | null => {
+  if (columns.status === "notFound") return { status: "notFound" };
+  const { partOfSpeech, definition, senseConfidence, example, exampleOrigin, sentenceJa, glossJa } = columns;
+  const dictionarySource = parseJson(columns.dictionarySource);
+  const models = parseJson(columns.models);
+  if (
+    columns.status !== "found" ||
+    partOfSpeech === null ||
+    definition === null ||
+    senseConfidence === null ||
+    example === null ||
+    sentenceJa === null ||
+    glossJa === null ||
+    !isStrings(dictionarySource) ||
+    !isStringRecord(models) ||
+    models.translation === undefined
+  ) {
+    return null;
+  }
+  const exampleModel = models.example;
+  if (exampleOrigin !== "dictionary" && (exampleOrigin !== "generated" || exampleModel === undefined)) return null;
+  return {
+    status: "found",
+    sense: { partOfSpeech, definition, examples: [] },
+    senseConfidence,
+    example:
+      exampleOrigin === "generated" && exampleModel !== undefined
+        ? { origin: "generated", text: example, model: exampleModel }
+        : { origin: "dictionary", text: example },
+    translation: { sentence: sentenceJa, gloss: glossJa, model: models.translation },
+    dictionarySource,
+    models,
+  };
+};
+
+const parseJson = (text: string | null): unknown => {
+  if (text === null) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+const isStrings = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+const isStringRecord = (value: unknown): value is Readonly<Record<string, string>> =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.values(value).every((item) => typeof item === "string");
 
 const isKind = (value: string): value is CandidateKind => (CANDIDATE_KINDS as readonly string[]).includes(value);

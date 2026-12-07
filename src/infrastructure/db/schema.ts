@@ -107,3 +107,26 @@ export const sentenceExplanations = sqliteTable("sentence_explanations", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+/**
+ * Every Anki note registered for a CardCandidate: at most one of each note type per candidate.
+ * Rows are kept when a note is suspended, with the reason, or found deleted in Anki.
+ */
+export const ankiNotes = sqliteTable("anki_notes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  candidateId: integer("candidate_id")
+    .notNull()
+    .references(() => cardCandidates.id),
+  /** Anki's note ID. */
+  noteId: text("note_id").notNull().unique(),
+  /** word or sentence. */
+  noteType: text("note_type").notNull(),
+  /** The note's content when last written; unchanged content is not written again. */
+  rendered: text("rendered").notNull(),
+  /** active, suspended, or deletedInAnki (a person deleted it in Anki; it is not made again). */
+  status: text("status").notNull(),
+  /** Why the note was suspended; null unless suspended. */
+  suspendReason: text("suspend_reason"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

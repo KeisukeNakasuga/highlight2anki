@@ -50,6 +50,13 @@
       "when": 1796628684691,
       "tag": "0006_sentence_explanations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796629118208,
+      "tag": "0007_anki_notes",
+      "breakpoints": true
     }
   ]
 }
