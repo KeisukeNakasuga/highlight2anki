@@ -2,6 +2,15 @@ import { Context, type Effect, type Result } from "effect";
 import type { ArchiveChanges, ArchivedItem, ArchiveItem, SourceName } from "../domain/archive";
 import type { CandidateChanges, CandidateContent, StoredCandidate } from "../domain/card-candidate";
 import type { JudgeableCandidate, Judgment } from "../domain/judgment";
+import type {
+  DictionaryEntry,
+  Example,
+  LookupCandidate,
+  Sense,
+  SenseChoice,
+  Translation,
+  WordLookup,
+} from "../domain/word-lookup";
 import type { Failure } from "../shared/failure";
 
 // What the application needs from the outside world. Each port is a service: a type for what it
@@ -60,6 +69,55 @@ export type Judge = Readonly<{
   judge: (content: CandidateContent) => Effect.Effect<Judgment, Failure<string>>;
 }>;
 export const Judge = Context.Service<Judge>("highlight2anki/Judge");
+
+/** An English dictionary. */
+export type Dictionary = Readonly<{
+  /** The entry for `word` with every sense, or null when the dictionary has none. */
+  lookup: (word: string) => Effect.Effect<DictionaryEntry | null, Failure<string>>;
+}>;
+export const Dictionary = Context.Service<Dictionary>("highlight2anki/Dictionary");
+
+/** Picks which of a word's senses the highlight means. */
+export type SenseChooser = Readonly<{
+  choose: (
+    word: string,
+    senses: readonly Sense[],
+    content: CandidateContent,
+  ) => Effect.Effect<SenseChoice, Failure<string>>;
+}>;
+export const SenseChooser = Context.Service<SenseChooser>("highlight2anki/SenseChooser");
+
+/** Where a WORD card's example sentence comes from. */
+export type ExampleSentences = Readonly<{
+  /** A sentence using `word`, in that exact form, in `sense`; null when this source has none. */
+  find: (
+    word: string,
+    sense: Sense,
+  ) => Effect.Effect<Example | null, Failure<string>>;
+}>;
+export const ExampleSentences = Context.Service<ExampleSentences>("highlight2anki/ExampleSentences");
+
+/** Translates a WORD card's example sentence and glosses the word, into Japanese. */
+export type Translator = Readonly<{
+  translate: (
+    request: Readonly<{ word: string; sense: Sense; sentence: string }>,
+  ) => Effect.Effect<Translation, Failure<string>>;
+}>;
+export const Translator = Context.Service<Translator>("highlight2anki/Translator");
+
+/** The dictionary lookups made for candidates judged a word. */
+export type WordLookupStore = Readonly<{
+  /** Reads every candidate of one source with its latest judgment and the version it was last looked up for. */
+  loadLookupable: (source: SourceName) => Effect.Effect<readonly LookupCandidate[], Failure<string>>;
+  /** Records the lookup of one candidate version, replacing any earlier lookup of that candidate. */
+  save: (
+    source: SourceName,
+    candidate: Readonly<{ externalId: string; version: string }>,
+    lookup: WordLookup,
+    now: string,
+  ) => Effect.Effect<void, Failure<string>>;
+}>;
+export const WordLookupStore = Context.Service<WordLookupStore>("highlight2anki/WordLookupStore");
 
 /**
  * A source's adapter: reads one archived payload of that source and returns what a card would be
