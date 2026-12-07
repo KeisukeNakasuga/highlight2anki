@@ -35,6 +35,9 @@ const program = Effect.gen(function* () {
   );
 });
 
-BunRuntime.runMain(
-  program.pipe(Effect.provide(Layer.mergeAll(kindleLayer, archiveStoreLayer.pipe(Layer.provide(dbLayer))))),
+/** This step with everything it needs; the pipeline runs it too. */
+export const syncKindle = program.pipe(
+  Effect.provide(Layer.mergeAll(kindleLayer, archiveStoreLayer.pipe(Layer.provide(dbLayer)))),
 );
+
+if (import.meta.main) BunRuntime.runMain(syncKindle);

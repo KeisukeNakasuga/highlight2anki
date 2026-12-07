@@ -24,6 +24,9 @@ const program = Effect.gen(function* () {
   );
 });
 
-BunRuntime.runMain(
-  program.pipe(Effect.provide(Layer.mergeAll(jevJudgeLayer, judgmentStoreLayer.pipe(Layer.provide(dbLayer))))),
+/** This step with everything it needs; the pipeline runs it too. */
+export const judgeKindleCandidates = program.pipe(
+  Effect.provide(Layer.mergeAll(jevJudgeLayer, judgmentStoreLayer.pipe(Layer.provide(dbLayer)))),
 );
+
+if (import.meta.main) BunRuntime.runMain(judgeKindleCandidates);

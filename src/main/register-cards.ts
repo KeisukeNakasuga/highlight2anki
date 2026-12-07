@@ -29,6 +29,9 @@ const program = Effect.gen(function* () {
   );
 });
 
-BunRuntime.runMain(
-  program.pipe(Effect.provide(Layer.mergeAll(ankiConnectLayer, cardStoreLayer.pipe(Layer.provide(dbLayer))))),
+/** This step with everything it needs; the pipeline runs it too. */
+export const registerKindleCards = program.pipe(
+  Effect.provide(Layer.mergeAll(ankiConnectLayer, cardStoreLayer.pipe(Layer.provide(dbLayer)))),
 );
+
+if (import.meta.main) BunRuntime.runMain(registerKindleCards);

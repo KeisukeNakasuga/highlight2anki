@@ -18,6 +18,9 @@ const program = Effect.gen(function* () {
   yield* Console.log(`Kindle candidates: ${created} created, ${updated} updated, ${withdrawn} withdrawn.`);
 });
 
-BunRuntime.runMain(
-  program.pipe(Effect.provide(Layer.mergeAll(archiveStoreLayer, candidateStoreLayer).pipe(Layer.provide(dbLayer)))),
+/** This step with everything it needs; the pipeline runs it too. */
+export const buildKindleCandidates = program.pipe(
+  Effect.provide(Layer.mergeAll(archiveStoreLayer, candidateStoreLayer).pipe(Layer.provide(dbLayer))),
 );
+
+if (import.meta.main) BunRuntime.runMain(buildKindleCandidates);

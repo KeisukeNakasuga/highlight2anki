@@ -17,13 +17,14 @@ const program = Effect.gen(function* () {
   yield* Console.log(`Kindle explanations: ${explained} explained, ${waiting} still waiting.`);
 });
 
-BunRuntime.runMain(
-  program.pipe(
-    Effect.provide(
-      Layer.mergeAll(
-        claudeExplainerLayer.pipe(Layer.provide(claudeMessagesLayer)),
-        explanationStoreLayer.pipe(Layer.provide(dbLayer)),
-      ),
+/** This step with everything it needs; the pipeline runs it too. */
+export const explainKindleSentences = program.pipe(
+  Effect.provide(
+    Layer.mergeAll(
+      claudeExplainerLayer.pipe(Layer.provide(claudeMessagesLayer)),
+      explanationStoreLayer.pipe(Layer.provide(dbLayer)),
     ),
   ),
 );
+
+if (import.meta.main) BunRuntime.runMain(explainKindleSentences);

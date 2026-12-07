@@ -41,15 +41,16 @@ const program = Effect.gen(function* () {
   }
 });
 
-BunRuntime.runMain(
-  program.pipe(
-    Effect.provide(
-      Layer.mergeAll(
-        freeDictionaryLayer,
-        jevSenseChooserLayer,
-        Layer.mergeAll(exampleSentencesLayer, claudeTranslatorLayer).pipe(Layer.provide(claudeMessagesLayer)),
-        wordLookupStoreLayer.pipe(Layer.provide(dbLayer)),
-      ),
+/** This step with everything it needs; the pipeline runs it too. */
+export const lookUpKindleWords = program.pipe(
+  Effect.provide(
+    Layer.mergeAll(
+      freeDictionaryLayer,
+      jevSenseChooserLayer,
+      Layer.mergeAll(exampleSentencesLayer, claudeTranslatorLayer).pipe(Layer.provide(claudeMessagesLayer)),
+      wordLookupStoreLayer.pipe(Layer.provide(dbLayer)),
     ),
   ),
 );
+
+if (import.meta.main) BunRuntime.runMain(lookUpKindleWords);
