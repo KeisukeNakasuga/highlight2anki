@@ -2,6 +2,7 @@ import { Context, type Effect, type Result } from "effect";
 import type { ArchiveChanges, ArchivedItem, ArchiveItem, SourceName } from "../domain/archive";
 import type { CandidateChanges, CandidateContent, StoredCandidate } from "../domain/card-candidate";
 import type { JudgeableCandidate, Judgment } from "../domain/judgment";
+import type { ExplainCandidate, Explanation } from "../domain/sentence-explanation";
 import type {
   DictionaryEntry,
   Example,
@@ -118,6 +119,26 @@ export type WordLookupStore = Readonly<{
   ) => Effect.Effect<void, Failure<string>>;
 }>;
 export const WordLookupStore = Context.Service<WordLookupStore>("highlight2anki/WordLookupStore");
+
+/** Writes a SENT card's generated content: the highlight's translation and grammar, in Japanese. */
+export type SentenceExplainer = Readonly<{
+  explain: (content: CandidateContent) => Effect.Effect<Explanation, Failure<string>>;
+}>;
+export const SentenceExplainer = Context.Service<SentenceExplainer>("highlight2anki/SentenceExplainer");
+
+/** The explanations made for candidates judged a sentence or a PHRASE. */
+export type ExplanationStore = Readonly<{
+  /** Reads every candidate of one source with its latest judgment and the version it was last explained for. */
+  loadExplainable: (source: SourceName) => Effect.Effect<readonly ExplainCandidate[], Failure<string>>;
+  /** Records the explanation of one candidate version, replacing any earlier explanation of that candidate. */
+  save: (
+    source: SourceName,
+    candidate: Readonly<{ externalId: string; version: string }>,
+    explanation: Explanation,
+    now: string,
+  ) => Effect.Effect<void, Failure<string>>;
+}>;
+export const ExplanationStore = Context.Service<ExplanationStore>("highlight2anki/ExplanationStore");
 
 /**
  * A source's adapter: reads one archived payload of that source and returns what a card would be
