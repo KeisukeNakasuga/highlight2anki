@@ -1,5 +1,6 @@
 import { Context, type Effect, type Result } from "effect";
 import type { ArchiveChanges, ArchivedItem, ArchiveItem, SourceName } from "../domain/archive";
+import type { CardMaterial, NoteContent, NoteTypeSpec, RegisteredNote, SuspendReason } from "../domain/anki-note";
 import type { CandidateChanges, CandidateContent, StoredCandidate } from "../domain/card-candidate";
 import type { JudgeableCandidate, Judgment } from "../domain/judgment";
 import type { ExplainCandidate, Explanation } from "../domain/sentence-explanation";
@@ -139,6 +140,45 @@ export type ExplanationStore = Readonly<{
   ) => Effect.Effect<void, Failure<string>>;
 }>;
 export const ExplanationStore = Context.Service<ExplanationStore>("highlight2anki/ExplanationStore");
+
+/** Anki desktop, where the cards are studied. */
+export type Anki = Readonly<{
+  /** Makes whichever of the note types and decks are missing; leaves the ones that exist as they are. */
+  prepare: (
+    noteTypes: readonly NoteTypeSpec[],
+    decks: readonly string[],
+  ) => Effect.Effect<void, Failure<string>>;
+  /** Makes a note in its type's deck and returns its ID. */
+  create: (note: NoteContent) => Effect.Effect<string, Failure<string>>;
+  /**
+   * Writes a note's content, keeping the tags a person added, and restores its cards if they were
+   * suspended. "missing" when the note is no longer in Anki.
+   */
+  update: (
+    noteId: string,
+    note: NoteContent,
+  ) => Effect.Effect<"updated" | "missing", Failure<string>>;
+  /** Suspends a note's cards and tags it with the reason. "missing" when the note is no longer in Anki. */
+  suspend: (
+    noteId: string,
+    reason: SuspendReason,
+  ) => Effect.Effect<"suspended" | "missing", Failure<string>>;
+}>;
+export const Anki = Context.Service<Anki>("highlight2anki/Anki");
+
+/** The notes registered in Anki for each candidate, and what the earlier stages made for it. */
+export type CardStore = Readonly<{
+  /** Reads every candidate of one source with its judgment, lookup, explanation and registered notes. */
+  loadMaterials: (source: SourceName) => Effect.Effect<readonly CardMaterial[], Failure<string>>;
+  /** Records the state of one registered note of a candidate, replacing what was recorded for that note. */
+  saveNote: (
+    source: SourceName,
+    externalId: string,
+    note: RegisteredNote,
+    now: string,
+  ) => Effect.Effect<void, Failure<string>>;
+}>;
+export const CardStore = Context.Service<CardStore>("highlight2anki/CardStore");
 
 /**
  * A source's adapter: reads one archived payload of that source and returns what a card would be
