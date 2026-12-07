@@ -1,14 +1,9 @@
 # Known vulnerabilities accepted for now. Each entry expires, so the scan fails again if it is still there.
 
 [[IgnoredVulns]]
-id = "GHSA-gpj5-g38j-94v9"
-ignoreUntil = 2027-01-07
-reason = "drizzle-orm SQL injection through identifiers; the app only uses fixed identifiers. Fixed in 0.45.2, which needs a separate upgrade with drizzle-kit."
-
-[[IgnoredVulns]]
 id = "GHSA-67mh-4wv8-2f99"
 ignoreUntil = 2027-01-07
-reason = "esbuild dev server; comes with drizzle-kit, which never starts it. Goes away with the drizzle-kit upgrade."
+reason = "esbuild dev server; drizzle-kit 0.31.11, the latest, still pulls esbuild 0.18 in through @esbuild-kit/core-utils, and it never starts the dev server."
 
 [[IgnoredVulns]]
 id = "GHSA-ggr8-5vv4-36mx"
