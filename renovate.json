@@ -4,8 +4,10 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "Merge non-major updates once every check is green. Renovate merges them itself: main has no required status checks, and GitHub's own auto-merge would not wait for CI without them.",
+      "description": "Merge non-major updates once every check is green. Renovate merges them itself: main has no required status checks, and GitHub's own auto-merge would not wait for CI without them. Packages still on 0.x are left out, because SemVer lets them break in any minor or patch release; both the resolved version and the range written in package.json (such as ^0.36.0) are checked.",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "matchCurrentVersion": "!/^0/",
+      "matchCurrentValue": "!/^[\\^~]?0\\./",
       "automerge": true
     }
   ]
