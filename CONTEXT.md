@@ -42,4 +42,7 @@ A CardCandidate that is not English to study, such as Japanese highlighted in bl
 Anki card for a word, phrasal verb or idiom, asking for production. Front: an English sentence using the word, with the word blanked out, and a Japanese translation of the whole sentence. The sentence is a dictionary example, or generated when the dictionary has none (see ADR 0006). Back: the word, the dictionary definition of the chosen sense, a short Japanese meaning (generated content), and the source citation.
 
 **SENT card**:
-Anki card for a sentence. Front: the English sentence as-is. Back: translation and grammar explanation (generated content) shown alongside the full original highlight and citation (primary source).
+Anki card for a sentence, and for now a PHRASE. Front: the highlighted English as-is (primary source). Back: a Japanese translation and a short grammar explanation (generated content, see ADR 0007), the note on the highlight and the citation.
+
+**Suspended**:
+What happens to a registered Anki note when its CardCandidate stops making a card (withdrawn, judged SKIP, a word not in the dictionary, or judged another kind). Its cards are suspended rather than deleted, the reason is recorded with it, and it is restored if the candidate makes a card again (see ADR 0007).
