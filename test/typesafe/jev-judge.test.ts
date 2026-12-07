@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Effect, Fiber, Result } from "effect";
 import { TestClock } from "effect/testing";
-import { jevJudge, type JevOptions } from "../../src/infrastructure/typesafe/jev-judge";
+import type { JevOptions } from "../../src/infrastructure/typesafe/jev-client";
+import { jevJudge } from "../../src/infrastructure/typesafe/jev-judge";
 import { failedWith, run } from "../effect";
 
 const content = { text: "serendipity", note: "nice word", title: "Title", authors: "Author", location: 42 };
