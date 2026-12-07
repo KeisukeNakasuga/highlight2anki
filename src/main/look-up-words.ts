@@ -26,7 +26,7 @@ const exampleSentencesLayer = Layer.effect(
 );
 
 const program = Effect.gen(function* () {
-  const { lookedUp, found, notFound, needsCheck, generatedExamples, waiting } = yield* lookUpWords(
+  const { lookedUp, found, notFound, notFoundWords, needsCheck, generatedExamples, waiting } = yield* lookUpWords(
     "kindle",
     LIMIT_PER_RUN,
     new Date().toISOString(),
@@ -36,6 +36,9 @@ const program = Effect.gen(function* () {
       `${needsCheck} with the sense below ${NEEDS_CHECK_BELOW * 100}% confidence, ${generatedExamples} with a ` +
       `generated example), ${waiting} still waiting.`,
   );
+  if (notFoundWords.length > 0) {
+    yield* Console.log(`Not in the dictionary, so no card: ${notFoundWords.join(", ")}`);
+  }
 });
 
 BunRuntime.runMain(

@@ -18,6 +18,8 @@ export type LookUpSummary = Readonly<{
   found: number;
   /** Not in the dictionary; not looked up again until the candidate changes. */
   notFound: number;
+  /** The words looked up as written that the dictionary did not have, so they get no card. */
+  notFoundWords: readonly string[];
   /** Found, but the sense was chosen below the confidence threshold. */
   needsCheck: number;
   /** Found with an example sentence written by a model rather than taken from the dictionary. */
@@ -48,6 +50,7 @@ export const lookUpWords = (
       pipe(
         lookUpWord(candidate.content),
         Effect.tap((lookup) => lookups.save(source, candidate, lookup, now)),
+        Effect.map((lookup) => ({ word: headword(candidate.content.text), lookup })),
         Effect.mapError((failure) => ({
           ...failure,
           message: `${failure.message} (candidate ${candidate.externalId}; ${lookedUpBefore} looked up before it)`,
@@ -101,12 +104,19 @@ const chooseSense = (
     ? Effect.succeed({ index: 0, confidence: 1, model: SINGLE_SENSE })
     : Effect.flatMap(SenseChooser, (chooser) => chooser.choose(word, senses, content));
 
-const summarize = (lookups: readonly WordLookup[], backlog: number): LookUpSummary => ({
-  lookedUp: lookups.length,
-  found: lookups.filter((lookup) => lookup.status === "found").length,
-  notFound: lookups.filter((lookup) => lookup.status === "notFound").length,
-  needsCheck: lookups.filter((lookup) => lookupNeedsCheck(lookup)).length,
-  generatedExamples: lookups.filter((lookup) => lookup.status === "found" && lookup.example.origin === "generated")
-    .length,
-  waiting: backlog - lookups.length,
-});
+const summarize = (
+  made: readonly Readonly<{ word: string; lookup: WordLookup }>[],
+  backlog: number,
+): LookUpSummary => {
+  const lookups = made.map(({ lookup }) => lookup);
+  return {
+    lookedUp: lookups.length,
+    found: lookups.filter((lookup) => lookup.status === "found").length,
+    notFound: lookups.filter((lookup) => lookup.status === "notFound").length,
+    notFoundWords: made.flatMap(({ word, lookup }) => (lookup.status === "notFound" ? [word] : [])),
+    needsCheck: lookups.filter((lookup) => lookupNeedsCheck(lookup)).length,
+    generatedExamples: lookups.filter((lookup) => lookup.status === "found" && lookup.example.origin === "generated")
+      .length,
+    waiting: backlog - lookups.length,
+  };
+};

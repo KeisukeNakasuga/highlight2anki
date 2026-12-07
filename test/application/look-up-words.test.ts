@@ -91,7 +91,7 @@ describe("lookUpWords", () => {
     const result = await runLookUp(lookups.store, senses.service, 50);
 
     expect(result).toEqual(
-      Result.succeed({ lookedUp: 1, found: 1, notFound: 0, needsCheck: 1, generatedExamples: 1, waiting: 0 }),
+      Result.succeed({ lookedUp: 1, found: 1, notFound: 0, notFoundWords: [], needsCheck: 1, generatedExamples: 1, waiting: 0 }),
     );
     expect(senses.asked).toEqual(["bank"]);
     expect(lookups.saved).toEqual([
@@ -129,13 +129,15 @@ describe("lookUpWords", () => {
     expect(lookups.saved[0]![2]).not.toHaveProperty("models.example");
   });
 
-  test("saves a word the dictionary does not have as not found", async () => {
-    const lookups = fakeLookups(candidate("qwzx"));
+  test("saves a word the dictionary does not have as not found, and names it as looked up", async () => {
+    const lookups = fakeLookups(candidate(" qwzx,"));
 
     const result = await runLookUp(lookups.store, chooser().service, 50);
 
-    expect(result).toEqual(Result.succeed(expect.objectContaining({ lookedUp: 1, found: 0, notFound: 1 })));
-    expect(lookups.saved).toEqual([["qwzx", "t1", { status: "notFound" }, "t9"]]);
+    expect(result).toEqual(
+      Result.succeed(expect.objectContaining({ lookedUp: 1, found: 0, notFound: 1, notFoundWords: ["qwzx"] })),
+    );
+    expect(lookups.saved).toEqual([[" qwzx,", "t1", { status: "notFound" }, "t9"]]);
   });
 
   test("looks up only candidates that need it, at most the limit, and reports how many still wait", async () => {
