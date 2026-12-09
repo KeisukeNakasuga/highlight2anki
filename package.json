@@ -10,7 +10,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.19.0",
     "@effect/platform-bun": "4.2.1",
-    "@libsql/client": "^0.14.0",
+    "@libsql/client": "^0.18.0",
     "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.4",
     "effect": "4.2.1"
